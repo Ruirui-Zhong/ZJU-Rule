@@ -6,7 +6,7 @@
 
 ## 支持功能
 
-- 各地区自动选择、跨地区故障转移、家宽 IPv4/IPv6 自动回退；高速、家宽、Extra 与通知按来源隔离。
+- 各地区自动选择、跨地区故障转移、家宽 IPv4/IPv6 自动回退；高速（Plinx-Extra）、家宽与通知按来源区分，旧 Plinx-high 默认排除。
 - AI 服务覆盖上游明确的 AI 域名及本地补充，Claude 可独立选择自动组。
 - 机构认证默认跟随校园出口；普通学术资源、谷歌学术、arXiv 和公共验证分别选择策略。
 - 默认显示简洁分组，完整布局恢复微软、OneDrive、苹果、游戏及媒体的独立控制。
@@ -29,3 +29,5 @@ node scripts/validate.mjs
 基础规则同步范围与本地保留项见 [config/upstream_rules.json](config/upstream_rules.json)，实际同步版本见 [config/upstream-lock.json](config/upstream-lock.json)。学术域名维护见 [SubStore.md](Clash/config/SubStore.md#学术机构认证和公共验证)。
 
 连通性检查通过不保证网站解锁或机构权限，故障切换不能恢复已经中断的连接。公共验证的出口需要与当前业务场景保持一致。
+
+当前高速来源为 `Plinx-Extra`，原 `Plinx-high` 已停用；地区、自动与普通手动入口均使用新来源。

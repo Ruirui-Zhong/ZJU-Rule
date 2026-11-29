@@ -6,7 +6,7 @@ const root=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..');
 const ini=fs.readFileSync(path.join(root,'Clash/config/ZJU.ini'),'utf8');
 const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
 const regions=['🇭🇰 香港节点','🇯🇵 日本节点','🇺🇸 美国节点','🇹🇼 台湾节点','🇸🇬 新加坡节点','🇰🇷 韩国节点','🇩🇪 德国节点','🇬🇧 英国节点','🌐 其他高速节点'];
-const node=(name,source='Plinx-high',extra={})=>({name,type:'hysteria2',server:'example.invalid',port:443,
+const node=(name,source='Plinx-Extra',extra={})=>({name,type:'hysteria2',server:'example.invalid',port:443,
  uuid:'2cae91b3-f85c-433b-88ee-a002b9ed6d61',_subName:source,...extra});
 const fixture=[
  node('家宽入口','Plinx-home'),node('HK[00]-家宽','Plinx-home'),
@@ -16,9 +16,9 @@ const fixture=[
  node('US[01]'),node('美国 洛杉矶'),node('USA-03'),node('🇺🇸 US[04]'),
  node('TW[01]'),node('SG[01]'),node('KR[01]'),node('GM[01]'),node('DE-02'),node('UK[01]'),node('GB[02]'),
  node('自动线路A'),node('USABILITY-线路'),
- node('US[88]-显式元数据','Plinx-high',{countryCode:'HK'}),
- node('HK[99]-Extra','Plinx-Extra'),node('US[99]-Extra','Plinx-Extra'),
- node('香港剩余流量','Plinx-high'),node('HK[12]-VLESS','Plinx-high',{type:'vless'}),
+ node('US[88]-显式元数据','Plinx-Extra',{countryCode:'HK'}),
+ node('HK[99]-Extra','Separate-extra'),node('US[99]-Extra','Separate-extra'),
+ node('香港剩余流量','Plinx-Extra'),node('HK[12]-VLESS','Plinx-Extra',{type:'vless'}),
 ];
 const utils={yaml:{dump:JSON.stringify},produce:xs=>xs.map(x=>`${x.name} = hysteria2, example.com, 443, password=test`)};
 function parseSurge(text){
@@ -29,7 +29,7 @@ for(const file of ['zju-sub-store.js','zju-sub-store-surge.js']){
  const script=fs.readFileSync(path.join(root,'Clash/config',file),'utf8');
  const fn=new AsyncFunction('$content','$files','produceArtifact','ProxyUtils','$arguments',script+'\nreturn $content;');
  const run=async(nodes=fixture,args={},source=ini)=>{
-  const output=await fn(source,[],async()=>structuredClone(nodes),utils,{surgeVless:true,...args});
+  const output=await fn(source,[],async()=>structuredClone(nodes),utils,{surgeVless:true,...args,sourceCategory:{'Separate-extra':'extra',...(args.sourceCategory??{})}});
   const config=file.endsWith('surge.js')?null:JSON.parse(output);
   const groups=config?.['proxy-groups']??parseSurge(output);
   const g=new Map(groups.map(x=>[x.name,x]));
@@ -63,7 +63,7 @@ for(const file of ['zju-sub-store.js','zju-sub-store-surge.js']){
  const missingPreferred=await run(fixture,{preferredNodesByRegion:{HK:['missing-node']}});
  assert.equal(missingPreferred.g.get('🇭🇰 香港节点').proxies[0],'HK[01]-测试');
  // Missing HK omits the empty group and explicitly rejects arXiv; other regions/DIRECT require manual selection.
- const noHK=fixture.filter(p=>p._subName!=='Plinx-high'||(!/HK|HKG|香港|Hong Kong/.test(p.name)&&p.countryCode!=='HK'));
+ const noHK=fixture.filter(p=>p._subName!=='Plinx-Extra'||(!/HK|HKG|香港|Hong Kong/.test(p.name)&&p.countryCode!=='HK'));
  const absent=await run(noHK);
  assert(!absent.g.has('🇭🇰 香港节点'));assert.equal(absent.g.get('📄 arXiv').proxies[0],'🇯🇵 日本节点');
  assert(!absent.g.get('🚀 默认代理').proxies.includes('🇭🇰 香港节点'));

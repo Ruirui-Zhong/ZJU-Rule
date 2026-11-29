@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {generate,node} from './helpers/substore.mjs';
 const nodes=[node('家宽 IPv4','Plinx-home',{type:'vless'}),
   node('家宽-v6','Plinx-home',{type:'vless'}),node('家宽 Hy2','Plinx-home'),
-  node('HK[02]'),node('US[14]-v6'),node('Extra','Plinx-Extra')];
+  node('HK[02]'),node('US[14]-v6'),node('Extra','Separate-extra')];
 const args={profile:'server',residentialIPv4Relay:['missing','HK[02]','US[14]-v6','HK[02]','Extra']};
 const {config,g}=await generate('ClashMeta',nodes,args);
 assert.deepEqual(g.get('🔗 家宽中转').proxies,['HK[02]','US[14]-v6']);
@@ -19,7 +19,7 @@ assert.equal((await generate('ClashMeta',nodes,args,undefined,true)).output,JSON
 const home=await generate('ClashMeta',nodes,{profile:'home'});
 assert(!home.g.has('🔗 家宽中转'));
 assert.equal(home.config.proxies.find(p=>p.name==='家宽 IPv4')['dialer-proxy'],undefined);
-for(const subset of [nodes.filter(p=>p._subName!=='Plinx-high'),nodes.filter(p=>p._subName!=='Plinx-home')]){
+for(const subset of [nodes.filter(p=>p._subName!=='Plinx-Extra'),nodes.filter(p=>p._subName!=='Plinx-home')]){
   const partial=await generate('ClashMeta',subset,args);
   assert(!partial.g.has('🔗 家宽中转'),'missing source must not introduce dangling dialer references');
 }

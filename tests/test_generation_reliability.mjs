@@ -24,7 +24,7 @@ for(const target of ['ClashMeta','Surge']){
   for(const name of ['Ⓜ️ 微软服务','Ⓜ️ 微软云盘','🍎 苹果服务','🎮 游戏平台','🎥 奈飞视频'])assert(full.g.has(name));
   const loaded=await generate(target,nodes,{profile:'server'},ini,true);
   assert.equal(loaded.output,server.output,'atomic bundle is identical to standalone generation');
-  const oneCompatible=await generate(target,[node('家宽-v6','Plinx-home'),node('US[01]','Plinx-high',{type:'vless'})]);
+  const oneCompatible=await generate(target,[node('家宽-v6','Plinx-home'),node('US[01]','Plinx-Extra',{type:'vless'})]);
   assert.notEqual(oneCompatible.g.get('🚀 默认代理').proxies[0],'REJECT');
   await assert.rejects(()=>generate(target,nodes,{profile:'typo'}),/未知设备预设/);
   const collision=ini.replace('compact_group=Ⓜ️ 微软服务`🌐 通用服务','compact_group=Ⓜ️ 微软服务`Ⓜ️ 微软服务');
@@ -38,7 +38,7 @@ for(const target of ['ClashMeta','Surge']){
     const inserted=ini.replace('[custom]','[custom]\nruleset=🚀 默认代理,https://raw.githubusercontent.com/Ruirui-Zhong/ZJU-Rule/main/Clash/ExtraFixture.list');
     const third=byURL((await generate(target,nodes,{},inserted)).config);
     for(const [url,value]of Object.entries(byURL(original)))assert.deepEqual(third[url],value);
-    const mixed=await generate(target,[...nodes,node('US[99]-家宽','Plinx-home'),node('US[88]-香港','Plinx-high',{countryCode:'HK'})]);
+    const mixed=await generate(target,[...nodes,node('US[99]-家宽','Plinx-home'),node('US[88]-香港','Plinx-Extra',{countryCode:'HK'})]);
     assert.deepEqual(mixed.g.get('♻️ 美国自动').proxies,['US[01]']);
   }
   console.log(target+': INI authority, legacy compatibility, profiles, layouts, atomic rollout and stable caches passed');

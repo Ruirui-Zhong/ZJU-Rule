@@ -3,7 +3,7 @@ const target = $target;
 const scriptArguments = typeof $arguments === 'object' && $arguments ? $arguments : {};
 const profile = scriptArguments.profile ?? 'default';
 const collectionName = scriptArguments.collectionName ?? 'Plinx';
-const sourceCategory = { 'Plinx-home': 'residential', 'Plinx-high': 'high', 'Plinx-Extra': 'extra', ...(scriptArguments.sourceCategory ?? {}) };
+const sourceCategory = { 'Plinx-home': 'residential', 'Plinx-high': 'disabled', 'Plinx-Extra': 'high', ...(scriptArguments.sourceCategory ?? {}) };
 const ownRoot = 'https://raw.githubusercontent.com/Ruirui-Zhong/ZJU-Rule/main/';
 const ini = $content ?? $files?.[0];
 if (typeof ini !== 'string' || !ini.includes('[custom]')) throw new Error('文件来源必须是 ZJU.ini 或原子配置包。');
@@ -44,14 +44,16 @@ const sourceProxies = await produceArtifact({type: 'collection', name: collectio
 if (!Array.isArray(sourceProxies)) throw new Error('组合订阅没有返回节点数组');
 const notice = /通知|公告|剩余|重置|到期|流量|套餐|更新订阅|无节点可用/;
 // @SURGE_VLESS@
-const actualProxies = sourceProxies.filter(p => !notice.test(p.name ?? ''));
+// Retired sources, including cached nodes and announcement placeholders, are excluded.
+const activeSourceProxies = sourceProxies.filter(p => sourceCategory[p._subName] !== 'disabled');
+const actualProxies = activeSourceProxies.filter(p => !notice.test(p.name ?? ''));
 if (target === 'Surge' && scriptArguments.surgeVless !== undefined && typeof scriptArguments.surgeVless !== 'boolean')
   throw new Error('surgeVless 必须是布尔值；仅确认客户端支持原生 VLESS 后设为 true');
 const surgeVlessEnabled = target === 'Surge' && scriptArguments.surgeVless === true;
 const proxies = actualProxies.filter(p => target !== 'Surge' || p.type === 'hysteria2' ||
   (surgeVlessEnabled && p.type === 'vless' && !surgeVlessUnsupported(p))).map(p => ({...p}));
 if (!proxies.length) throw new Error('订阅中没有当前客户端支持的实际节点；请保留上次有效配置');
-const infoProxies = sourceProxies.filter(p => notice.test(p.name ?? '')).map(p => ({...p, name: `[${p._subName ?? '未知订阅'}] ${p.name}`}));
+const infoProxies = activeSourceProxies.filter(p => notice.test(p.name ?? '')).map(p => ({...p, name: `[${p._subName ?? '未知订阅'}] ${p.name}`}));
 const occupied = new Set(['DIRECT', 'REJECT', ...definedNames]);
 for (const proxy of [...proxies, ...infoProxies]) {
   if (!proxy.name) throw new Error('订阅节点缺少名称');

@@ -10,7 +10,7 @@ const groupName = '🏠 家宽 IPv6';
 const node = (name, source = 'Plinx-home', extra = {}) =>
   ({name, type: 'hysteria2', server:'example.invalid', port:443,
     uuid:'2cae91b3-f85c-433b-88ee-a002b9ed6d61', _subName: source, ...extra});
-const base = [node('家宽 IPv4'), node('US[01]', 'Plinx-high')];
+const base = [node('家宽 IPv4'), node('US[01]', 'Plinx-Extra')];
 const fixture = [
   ...base,
   node('家宽14-VLESS-v6', 'Plinx-home', {type: 'vless'}),
@@ -20,8 +20,8 @@ const fixture = [
   node('家宽14-v6'), node('家宽14-v6'),
   node('家宽14-v60'),
   node('家宽普通域名', 'Plinx-home', {server: 'v6.example.invalid'}),
-  node('US[02]-v6', 'Plinx-high'),
-  node('家宽-Extra-v6', 'Plinx-Extra'),
+  node('US[02]-v6', 'Plinx-Extra'),
+  node('家宽-Extra-v6', 'Separate-extra'),
   node('剩余流量-v6'),
 ];
 const utils = {
@@ -37,7 +37,7 @@ for (const filename of ['zju-sub-store.js', 'zju-sub-store-surge.js']) {
   const script = fs.readFileSync(path.join(root, 'Clash/config', filename), 'utf8');
   const generate = new AsyncFunction('$content', '$files', 'produceArtifact', 'ProxyUtils', '$arguments', script + '\nreturn $content;');
   const run = async (nodes, source = ini) => {
-    const output = await generate(source, [], async () => structuredClone(nodes), utils, {surgeVless:true});
+    const output = await generate(source, [], async () => structuredClone(nodes), utils, {surgeVless:true,sourceCategory:{'Separate-extra':'extra'}});
     const config = surge ? null : JSON.parse(output);
     const groups = config?.['proxy-groups'] ?? output.split('[Proxy Group]\n')[1].split('[Rule]')[0].trim().split('\n')
       .map(line => {
@@ -80,7 +80,7 @@ for (const filename of ['zju-sub-store.js', 'zju-sub-store-surge.js']) {
   }
 
   // Missing IPv6 entrances must not leave empty groups in either target.
-  for (const nodes of [base, [...base, node('US[02]-v6', 'Plinx-high'), node('家宽-Extra-v6', 'Plinx-Extra')]]) {
+  for (const nodes of [base, [...base, node('US[02]-v6', 'Plinx-Extra'), node('家宽-Extra-v6', 'Separate-extra')]]) {
     const absent = await run(nodes);
     assert.equal(absent.g(groupName), undefined);
     assert(absent.groups.every(g => !g.proxies.includes(groupName)));

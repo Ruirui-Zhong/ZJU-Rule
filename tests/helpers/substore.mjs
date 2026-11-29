@@ -8,7 +8,7 @@ const utils = {yaml:{dump:JSON.stringify},produce:xs=>{
   assert(xs.every(x=>x.type==='hysteria2'));
   return xs.map(x=>`${x.name} = hysteria2, example.invalid, 443, password=test`);
 }};
-export const node = (name,source='Plinx-high',extra={})=>({name,type:'hysteria2',server:'example.invalid',port:443,
+export const node = (name,source='Plinx-Extra',extra={})=>({name,type:'hysteria2',server:'example.invalid',port:443,
   uuid:'2cae91b3-f85c-433b-88ee-a002b9ed6d61',_subName:source,...extra});
 export function parseSurge(output) {
   return output.split('[Proxy Group]\n')[1].split('[Rule]')[0].trim().split('\n').map(line=>{
@@ -21,7 +21,7 @@ export async function generate(target,nodes,args={},source=ini,loader=false) {
   const script=fs.readFileSync(`${root}/Clash/config/zju-sub-store${loader?'-loader':''}${suffix}.js`,'utf8');
   const fn=new AsyncFunction('$content','$files','produceArtifact','ProxyUtils','$arguments',script+'\nreturn $content;');
   const content=loader?fs.readFileSync(root+'/Clash/config/substore-bundle.json','utf8'):source;
-  const output=await fn(content,[],async()=>structuredClone(nodes),utils,args);
+  const output=await fn(content,[],async()=>structuredClone(nodes),utils,{...args,sourceCategory:{'Separate-extra':'extra',...(args.sourceCategory??{})}});
   const config=target==='Surge'?null:JSON.parse(output);
   const groups=config?.['proxy-groups']??parseSurge(output);
   const g=new Map(groups.map(x=>[x.name,x]));assert.equal(g.size,groups.length);

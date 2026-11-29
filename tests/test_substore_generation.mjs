@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import {generate,node} from './helpers/substore.mjs';
 const fixture=[node('家宽测试','Plinx-home'),node('家宽VLESS测试','Plinx-home',{type:'vless'}),
-  node('US[02]-测试'),node('US[07]-VLESS测试','Plinx-high',{type:'vless'}),node('JP[03]-测试'),
-  node('US[04]-Extra测试','Plinx-Extra'),node('US[08]-ExtraVLESS','Plinx-Extra',{type:'vless'}),
+  node('US[02]-测试'),node('US[07]-VLESS测试','Plinx-Extra',{type:'vless'}),node('JP[03]-测试'),
+  node('US[04]-Extra测试','Separate-extra'),node('US[08]-ExtraVLESS','Separate-extra',{type:'vless'}),
   node('剩余流量','Plinx-home',{type:'vless'})];
 for(const target of ['ClashMeta','Surge']){
   const surge=target==='Surge';
   for(const withInfo of [true,false])for(const withExtra of [true,false]){
-    const nodes=fixture.filter(n=>(withInfo||n.name!=='剩余流量')&&(withExtra||n._subName!=='Plinx-Extra'));
+    const nodes=fixture.filter(n=>(withInfo||n.name!=='剩余流量')&&(withExtra||n._subName!=='Separate-extra'));
     const {g,config,output}=await generate(target,nodes,{surgeVless:true});
     assert.equal(g.get('🚀 默认代理').proxies[0],'♻️ 自动选择');
     assert.equal(g.get('🤖 AI 平台').proxies[0],'🏠 家宽节点');
@@ -30,14 +30,14 @@ for(const target of ['ClashMeta','Surge']){
     if(config){assert(config.proxies.some(n=>n.type==='vless'));assert.equal(config.rules.at(-1),'MATCH,🐟 漏网之鱼');assert.equal(config.profile['store-selected'],true);}
     else{assert(output.includes('家宽VLESS测试 = vless,'));assert(output.includes('FINAL,🐟 漏网之鱼'));}
   }
-  const highOnly=await generate(target,fixture.filter(n=>n._subName==='Plinx-high'));
+  const highOnly=await generate(target,fixture.filter(n=>n._subName==='Plinx-Extra'));
   assert.equal(highOnly.g.has('🏠 家宽稳定'),false);
   assert.equal(highOnly.g.get('🤖 AI 平台').proxies[0],'♻️ 美国自动');
   assert.equal(highOnly.g.get('Claude').proxies[0],'🚀 默认代理');
   const homeOnly=await generate(target,fixture.filter(n=>n._subName==='Plinx-home'));
   assert.equal(homeOnly.g.has('🔯 故障转移'),false);
   assert.equal(homeOnly.g.get('🚀 默认代理').proxies[0],'🏠 家宽节点');
-  const extraOnly=await generate(target,fixture.filter(n=>n._subName==='Plinx-Extra'));
+  const extraOnly=await generate(target,fixture.filter(n=>n._subName==='Separate-extra'));
   assert.equal(extraOnly.g.get('🚀 默认代理').proxies[0],'🧩 Extra 节点');
   await assert.rejects(()=>generate(target,[]),/没有当前客户端支持/);
   console.log(target+': source degradation, automatic defaults, source isolation, compatibility and valid group graph passed');
