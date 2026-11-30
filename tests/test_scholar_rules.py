@@ -88,6 +88,27 @@ class ScholarRules(unittest.TestCase):
         self.assertNotEqual(self.first_policy('cursor.com.example.org'), '🤖 AI 平台')
         self.assertNotEqual(self.first_policy('auth0.com'), '🤖 AI 平台')
 
+    def test_antigravity_routes_before_general_google_rules(self):
+        hosts = ['antigravity.google', 'api.antigravity.google',
+                 'antigravity.google.com', 'cloudcode-pa.googleapis.com',
+                 'daily-cloudcode-pa.googleapis.com',
+                 'daily-cloudcode-pa.sandbox.googleapis.com',
+                 'businessaicode.googleapis.com', 'businessaicode.us.rep.googleapis.com',
+                 'businessaicode.eu.rep.googleapis.com', 'businessaicode.mtls.googleapis.com',
+                 'aiplatform.googleapis.com', 'aiplatform.us.rep.googleapis.com',
+                 'aiplatform.eu.rep.googleapis.com', 'aiplatform.mtls.googleapis.com',
+                 'discoveryengine.googleapis.com', 'us-discoveryengine.googleapis.com',
+                 'eu-discoveryengine.googleapis.com', 'discoveryengine.mtls.googleapis.com',
+                 'us-discoveryengine.mtls.googleapis.com', 'eu-discoveryengine.mtls.googleapis.com']
+        for host in hosts:
+            with self.subTest(host=host):
+                self.assertEqual(self.first_policy(host), '🤖 AI 平台')
+        for host in ['antigravity.google.example.org', 'notantigravity.google',
+                     'cloudcode-pa.googleapis.com.example.org',
+                     'unrelated.googleapis.com', 'accounts.google.com']:
+            with self.subTest(host=host):
+                self.assertNotEqual(self.first_policy(host), '🤖 AI 平台')
+
     def test_institution_and_general_academic_separation(self):
         for host in ['acm.org', 'jstor.org', 'webofscience.com']:
             self.assertEqual(self.first_policy(host), '📚 机构认证')
